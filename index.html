@@ -1,0 +1,1158 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Assistant:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F2EEE6; --paper:#FFFFFF; --ink:#19302E; --muted:#6E807D;
+    --line:#E3DDD1; --primary:#11564C; --primary-d:#0C3E37; --primary-soft:#E0EDE9;
+    --accent:#C16A3A; --accent-soft:#F6E7DB;
+    --hi:#1E7A52; --hi-bg:#E2F1E7; --mid:#B8862B; --mid-bg:#F7EED6; --lo:#8A8A8A; --lo-bg:#ECECEC;
+    --shadow:0 1px 2px rgba(25,48,46,.04),0 8px 24px rgba(25,48,46,.07);
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    direction:rtl; font-family:"Assistant",system-ui,Arial,sans-serif;
+    background:
+      radial-gradient(120% 90% at 100% 0%,#EAF1EE 0%,transparent 45%),
+      radial-gradient(120% 90% at 0% 0%,#F7EFE6 0%,transparent 45%),
+      var(--bg);
+    color:var(--ink); min-height:100vh; line-height:1.55; font-size:16px;
+  }
+  h1,h2,h3{font-family:"Frank Ruhl Libre",serif; margin:0; line-height:1.2}
+  .wrap{max-width:920px; margin:0 auto; padding:24px 20px 80px}
+
+  /* Top bar */
+  .top{display:flex; align-items:center; gap:14px; padding:14px 0 22px; border-bottom:1px solid var(--line); margin-bottom:26px}
+  .logo{width:46px;height:46px;border-radius:13px;background:linear-gradient(140deg,var(--primary),var(--primary-d));
+    display:grid;place-items:center;color:#fff;flex:0 0 auto;box-shadow:var(--shadow)}
+  .logo svg{width:25px;height:25px}
+  .brand h1{font-size:23px;font-weight:900;color:var(--ink);letter-spacing:-.3px}
+  .brand .sub{font-size:13.5px;color:var(--muted);font-weight:500}
+  .pill{margin-inline-start:auto;font-size:12.5px;color:var(--primary-d);background:var(--primary-soft);
+    padding:6px 13px;border-radius:999px;font-weight:600;border:1px solid #cfe2dc}
+
+  /* Stepper */
+  .steps{display:flex;gap:8px;margin-bottom:26px}
+  .step{flex:1;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:11px 14px;
+    display:flex;gap:10px;align-items:center;transition:.25s}
+  .step.active{border-color:var(--primary);background:var(--primary-soft);box-shadow:var(--shadow)}
+  .step .n{width:26px;height:26px;border-radius:50%;background:#E7E0D4;color:var(--muted);
+    display:grid;place-items:center;font-weight:700;font-size:14px;flex:0 0 auto}
+  .step.active .n{background:var(--primary);color:#fff}
+  .step .t{font-size:14px;font-weight:600;color:var(--muted)}
+  .step.active .t{color:var(--primary-d)}
+  .step{cursor:pointer}
+  .step:hover{border-color:var(--primary)}
+  .navrow{display:flex;align-items:center;gap:12px;margin:-12px 0 22px}
+  .navbtn{border:1.5px solid var(--line);background:var(--paper);color:var(--primary-d);border-radius:10px;
+    padding:7px 15px;font:inherit;font-weight:700;font-size:13.5px;cursor:pointer;transition:.15s;
+    display:inline-flex;align-items:center;gap:6px}
+  .navbtn:hover:not(:disabled){border-color:var(--primary);background:var(--primary-soft)}
+  .navbtn:disabled{opacity:.4;cursor:not-allowed}
+  .navbtn .chevr,.navbtn .chevl{font-size:18px;line-height:1}
+  .navhint{margin-inline-start:auto;font-size:13px;color:var(--muted);font-weight:600}
+
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);
+    padding:22px;box-shadow:var(--shadow);margin-bottom:18px}
+  .card h2{font-size:21px;font-weight:700;margin-bottom:6px}
+  .lead{color:var(--muted);font-size:15px;margin:0 0 16px}
+
+  label.fld{display:block;margin-bottom:14px}
+  label.fld .lab{font-size:13.5px;font-weight:600;margin-bottom:5px;display:block;color:#314a47}
+  input[type=text],input[type=email],textarea,select{
+    width:100%;border:1.5px solid var(--line);border-radius:11px;padding:11px 13px;font:inherit;
+    background:#FBFAF6;color:var(--ink);transition:.18s;font-size:15px}
+  textarea{resize:vertical;min-height:54px;line-height:1.6}
+  input:focus,textarea:focus,select:focus{outline:none;border-color:var(--primary);background:#fff;
+    box-shadow:0 0 0 3px var(--primary-soft)}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:620px){.row2{grid-template-columns:1fr}.steps{flex-direction:column}}
+
+  .btn{border:none;border-radius:12px;padding:12px 20px;font:inherit;font-weight:700;font-size:15px;
+    cursor:pointer;transition:.18s;display:inline-flex;align-items:center;gap:8px}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:var(--primary);color:#fff;box-shadow:0 6px 16px rgba(17,86,76,.25)}
+  .btn.primary:hover{background:var(--primary-d)}
+  .btn.accent{background:var(--accent);color:#fff;box-shadow:0 6px 16px rgba(193,106,58,.25)}
+  .btn.accent:hover{filter:brightness(.95)}
+  .btn.ghost{background:#fff;color:var(--primary-d);border:1.5px solid var(--line)}
+  .btn.ghost:hover{border-color:var(--primary);background:var(--primary-soft)}
+  .btn.sm{padding:8px 14px;font-size:13.5px;border-radius:10px}
+  .btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+  .btnrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:6px}
+
+  /* center cards */
+  .ccard{border:1px solid var(--line);border-radius:13px;padding:14px 16px;margin-bottom:10px;background:#FBFAF6;
+    display:flex;gap:12px;align-items:flex-start}
+  .ctag{font-size:11.5px;font-weight:700;color:var(--primary-d);background:var(--primary-soft);
+    padding:3px 9px;border-radius:7px;border:1px solid #cfe2dc;white-space:nowrap}
+  .ccard .meta{font-size:13px;color:var(--muted);margin-top:3px}
+  .ccard .name{font-weight:700;font-size:16px}
+  .x{margin-inline-start:auto;background:none;border:none;color:#b25b5b;cursor:pointer;font-size:18px;font-weight:700;line-height:1}
+
+  .fieldrow{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+  .fieldrow input[type=text]{flex:1}
+  .fieldrow select{width:140px}
+  .reqtog{font-size:12.5px;display:flex;gap:5px;align-items:center;white-space:nowrap;color:#314a47;cursor:pointer;user-select:none}
+  .seg{display:inline-flex;background:#EFE9DD;border-radius:11px;padding:3px;gap:3px;margin-bottom:14px}
+  .seg button{border:none;background:none;padding:8px 16px;border-radius:9px;font:inherit;font-weight:600;
+    font-size:13.5px;cursor:pointer;color:var(--muted)}
+  .seg button.on{background:#fff;color:var(--primary-d);box-shadow:var(--shadow)}
+
+  .drop{border:2px dashed #cdc5b4;border-radius:13px;padding:22px;text-align:center;background:#FBFAF6;
+    cursor:pointer;transition:.18s;color:var(--muted)}
+  .drop:hover{border-color:var(--primary);background:var(--primary-soft);color:var(--primary-d)}
+  .drop b{color:var(--primary-d)}
+
+  .note{font-size:12.5px;color:#8a6a4b;background:var(--accent-soft);border:1px solid #ecd3bd;
+    border-radius:10px;padding:9px 12px;display:flex;gap:8px;align-items:flex-start}
+  .note svg{flex:0 0 auto;margin-top:1px}
+
+  /* matching results */
+  .badge{font-size:11.5px;font-weight:800;padding:3px 10px;border-radius:999px;white-space:nowrap}
+  .b-high{color:#0f5236;background:var(--hi-bg)} .b-mid{color:#7a5912;background:var(--mid-bg)} .b-low{color:#555;background:var(--lo-bg)}
+  .mcard{border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:12px;background:#fff;transition:.2s}
+  .mcard.sel{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft)}
+  .mhead{display:flex;align-items:center;gap:10px;margin-bottom:7px}
+  .mhead .name{font-weight:700;font-size:17px;font-family:"Frank Ruhl Libre",serif}
+  .expl{font-size:14.5px;color:#2c413f;background:#F6F4EE;border-radius:10px;padding:10px 13px;margin:8px 0;
+    border-inline-start:3px solid var(--primary)}
+  .notrel{border:1px solid var(--line);border-radius:11px;margin-bottom:8px;background:#FBFAF6;overflow:hidden}
+  .notrel summary{padding:11px 15px;cursor:pointer;font-weight:600;font-size:14.5px;color:#5d6f6c;list-style:none;
+    display:flex;align-items:center;gap:9px}
+  .notrel summary::-webkit-details-marker{display:none}
+  .notrel summary .chev{transition:.2s;color:var(--muted)}
+  .notrel[open] summary .chev{transform:rotate(180deg)}
+  .notrel .inner{padding:0 15px 14px}
+
+  .dchk{display:flex;gap:7px;align-items:center;font-size:13.5px;font-weight:600;color:var(--primary-d);cursor:pointer;user-select:none}
+  .delib-btn.on{background:var(--accent-soft);border-color:#e3b48d;color:#9a4f23}
+  .delibbar{position:sticky;bottom:14px;background:var(--primary-d);color:#fff;border-radius:14px;padding:13px 18px;
+    display:flex;align-items:center;gap:12px;box-shadow:0 10px 30px rgba(12,62,55,.35);margin-top:14px;flex-wrap:wrap}
+  .delibbar .txt{font-size:14px;font-weight:600}
+
+  /* chat */
+  .chat{border:1px solid var(--line);border-radius:13px;background:#FBFAF6;margin-top:10px;overflow:hidden}
+  .chat .log{padding:14px;max-height:280px;overflow:auto;display:flex;flex-direction:column;gap:9px}
+  .msg{max-width:84%;padding:9px 13px;border-radius:13px;font-size:14px;line-height:1.5}
+  .msg.u{align-self:flex-start;background:var(--primary);color:#fff;border-bottom-right-radius:4px}
+  .msg.a{align-self:flex-end;background:#fff;border:1px solid var(--line);border-bottom-left-radius:4px}
+  .chat .bar{display:flex;gap:8px;padding:11px;border-top:1px solid var(--line);background:#fff}
+  .chat .bar input{flex:1}
+
+  .filled{border-color:var(--hi)!important;background:#F1F8F3!important}
+  .fillmark{font-size:11px;font-weight:700;color:var(--hi);margin-inline-start:8px}
+  .missbox{font-size:13.5px;color:#7a5912;background:var(--mid-bg);border:1px solid #e8d39a;border-radius:11px;padding:11px 14px;margin:6px 0 14px}
+  .reqstar{color:#b25b5b}
+
+  .spin{width:18px;height:18px;border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;
+    animation:sp .7s linear infinite;display:inline-block}
+  .spin.dark{border-color:var(--primary-soft);border-top-color:var(--primary)}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .hidden{display:none!important}
+  .center{text-align:center}
+  .muted{color:var(--muted)}
+  .ok{background:var(--hi-bg);border:1px solid #b5dcc3;border-radius:13px;padding:16px;color:#0f5236;font-weight:600}
+  .sep{height:1px;background:var(--line);margin:16px 0}
+  .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;
+    padding:12px 20px;border-radius:12px;font-weight:600;font-size:14px;box-shadow:var(--shadow);z-index:50;opacity:0;
+    transition:.3s;pointer-events:none}
+  .toast.show{opacity:1}
+  .fade{animation:fade .35s ease both}
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .statusline{font-size:13px;color:var(--muted);margin-top:8px;min-height:18px}
+  /* live Claude indicator */
+  .ai-live{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--primary-d);font-weight:600}
+  .ai-name{font-weight:800;color:var(--primary);letter-spacing:.2px}
+  .ai-stage{color:var(--muted);font-weight:500}
+  .ai-dot{width:9px;height:9px;border-radius:50%;background:var(--accent);flex:0 0 auto;
+    box-shadow:0 0 0 0 rgba(193,106,58,.5);animation:pulse 1.3s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(193,106,58,.5)}70%{box-shadow:0 0 0 7px rgba(193,106,58,0)}100%{box-shadow:0 0 0 0 rgba(193,106,58,0)}}
+  .src-badge{display:inline-flex;align-items:center;font-size:12px;font-weight:700;padding:4px 11px;border-radius:999px}
+  .src-ai{color:var(--primary-d);background:var(--primary-soft);border:1px solid #cfe2dc}
+  .src-local{color:#7a5912;background:var(--mid-bg);border:1px solid #e8d39a}
+  /* ===== dashboard ===== */
+  .kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+  .kpi-card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px 12px;box-shadow:var(--shadow);text-align:center}
+  .kpi-ic{font-size:19px}
+  .kpi-val{font-family:"Frank Ruhl Libre",serif;font-size:29px;font-weight:900;color:var(--primary);line-height:1.1;margin-top:3px}
+  .kpi-lab{font-size:12.5px;color:var(--muted);font-weight:600;margin-top:2px}
+  .dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .chart-card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px 20px;box-shadow:var(--shadow);margin-bottom:18px}
+  .dash-grid .chart-card{margin-bottom:0}
+  .ch-title{font-size:16px;font-weight:700;color:var(--ink);margin:0 0 14px;font-family:"Frank Ruhl Libre",serif}
+  .hbars{display:flex;flex-direction:column;gap:11px}
+  .hbar{display:flex;align-items:center;gap:10px;font-size:13.5px}
+  .hbar-lab{flex:0 0 135px;color:#314a47;font-weight:600;text-align:right}
+  .hbar-track{flex:1;background:#EFE9DD;border-radius:7px;height:16px;overflow:hidden}
+  .hbar-fill{display:block;height:100%;border-radius:7px;transition:width .9s cubic-bezier(.2,.7,.2,1)}
+  .hbar-val{flex:0 0 28px;font-weight:700;color:var(--primary-d);text-align:left}
+  .vbars{display:flex;align-items:flex-end;justify-content:space-around;gap:12px;height:175px}
+  .vbar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px}
+  .vbar-col{width:64%;max-width:46px;background:linear-gradient(180deg,var(--primary),var(--primary-d));border-radius:7px 7px 0 0;transition:height .9s cubic-bezier(.2,.7,.2,1)}
+  .vbar-val{font-weight:700;color:var(--primary-d);font-size:13.5px}
+  .vbar-lab{font-size:12.5px;color:var(--muted);font-weight:600}
+  .donut-wrap{display:flex;align-items:center;gap:20px;flex-wrap:wrap;justify-content:center}
+  .donut{width:140px;height:140px;flex:0 0 auto}
+  .donut-c{font-family:"Frank Ruhl Libre",serif;font-size:23px;font-weight:900;fill:var(--primary)}
+  .donut-s{font-size:11px;fill:var(--muted)}
+  .legend{display:flex;flex-direction:column;gap:9px}
+  .lg-item{font-size:13.5px;color:#314a47;font-weight:600;display:flex;align-items:center;gap:8px}
+  .lg-dot{width:11px;height:11px;border-radius:50%;flex:0 0 auto}
+  .trend{width:100%;height:auto;display:block}
+  .tr-x{font-size:12px;fill:var(--muted)}
+  .tr-v{font-size:12px;fill:var(--primary-d);font-weight:700}
+  .dash-table{width:100%;border-collapse:collapse;font-size:14px}
+  .dash-table th{background:var(--primary-soft);color:var(--primary-d);text-align:right;padding:10px 12px;font-weight:700;border-bottom:2px solid #cfe2dc}
+  .dash-table td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:right}
+  .dash-table tbody tr:nth-child(even){background:#F7F5F0}
+  @media(max-width:640px){.kpi{grid-template-columns:1fr 1fr}.dash-grid{grid-template-columns:1fr}.hbar-lab{flex-basis:110px}}
+</style>
+
+<div class="wrap">
+  <div class="top">
+    <div class="logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>
+      </svg>
+    </div>
+    <div class="brand">
+      <h1>הפניה בטוחה</h1>
+      <div class="sub">שפ"ח ירושלים · מערכת הפניות חכמה</div>
+    </div>
+    <div class="pill" style="cursor:pointer" onclick="stepClick('dashboard')" title="דאשבורד הנהלה">📊 דאשבורד הנהלה</div>
+  </div>
+
+  <div class="steps">
+    <div class="step active" id="stepA" onclick="stepClick('setup')"><div class="n">1</div><div class="t">הקמת מרכזים</div></div>
+    <div class="step" id="stepB" onclick="stepClick('case')"><div class="n">2</div><div class="t">הזנת מקרה</div></div>
+    <div class="step" id="stepC" onclick="stepClick('form')"><div class="n">3</div><div class="t">הפניה ומענה</div></div>
+    <div class="step" id="stepD" onclick="stepClick('dashboard')"><div class="n">4</div><div class="t">דאשבורד הנהלה</div></div>
+  </div>
+
+  <div class="navrow">
+    <button class="navbtn" id="navBack" onclick="navBack()" disabled><span class="chevr">›</span> אחורה</button>
+    <span class="navhint" id="navHint"></span>
+    <button class="navbtn" id="navFwd" onclick="navFwd()" disabled>קדימה <span class="chevl">‹</span></button>
+  </div>
+
+  <!-- ====== PHASE 1: SETUP ====== -->
+  <div id="phaseSetup">
+    <div class="card">
+      <h2>הקמת מרכזים טיפוליים</h2>
+      <p class="lead">לפני שמתחילים, הגדירו את המרכזים. לכל מרכז ניתן להזין מידע ידני וגם להעלות את טופס ההפניה — המערכת תהפוך אותו לגרסה דיגיטלית. אפשר להגדיר כמה מרכזים שרוצים, ובסיום ללחוץ "סיים".</p>
+      <div class="btnrow">
+        <button class="btn ghost sm" onclick="loadExamples()">⚡ טען 3 מרכזי דוגמה</button>
+        <span class="muted" style="font-size:13px">(טיפול משפחתי · CBT · פסיכולוגיה שיקומית)</span>
+      </div>
+    </div>
+
+    <div class="card" id="centerListCard">
+      <h2 style="font-size:18px">מרכזים שהוגדרו <span class="muted" id="ccount" style="font-weight:400;font-size:15px"></span></h2>
+      <div id="centerList"></div>
+      <p class="muted center" id="emptyCenters" style="padding:18px 0;font-size:14.5px">עדיין לא הוגדרו מרכזים. הוסיפו מרכז חדש למטה ↓</p>
+    </div>
+
+    <!-- add center form -->
+    <div class="card" id="addCard">
+      <h2 style="font-size:18px">➕ הוספת מרכז חדש</h2>
+      <div class="row2">
+        <label class="fld"><span class="lab">שם המרכז</span><input type="text" id="cName" placeholder="לדוגמה: מרכז טיפול משפחתי"></label>
+        <label class="fld"><span class="lab">סוג / התמחות</span><input type="text" id="cType" placeholder="לדוגמה: טיפול משפחתי מערכתי"></label>
+      </div>
+      <label class="fld"><span class="lab">תיאור המרכז</span><textarea id="cDesc" placeholder="מה המרכז עושה, באיזו גישה, למי הוא מיועד..."></textarea></label>
+      <label class="fld"><span class="lab">קריטריוני קבלה (מתאים / לא מתאים)</span><textarea id="cCrit" placeholder="מתאים ל... פחות מתאים ל..."></textarea></label>
+      <label class="fld"><span class="lab">מייל לקבלת הפניות</span><input type="email" id="cEmail" placeholder="center@jerusalem.muni.il"></label>
+
+      <div class="sep"></div>
+      <span class="lab" style="font-size:14px;font-weight:700;color:var(--primary-d)">טופס ההפניה של המרכז</span>
+      <p class="muted" style="font-size:13.5px;margin:4px 0 12px">השונות בין מרכזים מתבטאת בעיקר כאן. בנו את הטופס ידנית, או העלו קובץ קיים והמערכת תהפוך אותו לדיגיטלי.</p>
+      <div class="seg">
+        <button id="segUpload" class="on" onclick="setFormMode('upload')">העלאת טופס קיים</button>
+        <button id="segManual" onclick="setFormMode('manual')">בנייה ידנית</button>
+      </div>
+
+      <div id="uploadMode">
+        <div class="drop" id="dropZone" onclick="document.getElementById('formFile').click()">
+          <div style="font-size:26px">📄</div>
+          <div><b>לחצו להעלאת טופס</b> (PDF או תמונה)</div>
+          <div style="font-size:12.5px;margin-top:3px">המערכת תזהה את השדות ותיצור גרסה דיגיטלית</div>
+        </div>
+        <input type="file" id="formFile" accept="application/pdf,image/*" class="hidden" onchange="digitizeForm(event)">
+        <div class="statusline" id="digiStatus"></div>
+      </div>
+
+      <div id="manualMode" class="hidden"></div>
+
+      <div id="extractedFields" style="margin-top:6px"></div>
+
+      <div class="btnrow" style="margin-top:14px">
+        <button class="btn primary" onclick="saveCenter()">שמירת מרכז</button>
+        <button class="btn ghost sm" onclick="addManualField()">+ הוסף שדה לטופס</button>
+      </div>
+    </div>
+
+    <div class="btnrow" style="justify-content:flex-end">
+      <button class="btn accent" id="finishBtn" disabled onclick="finishSetup()">סיים — והתחל הזנת מקרים ←</button>
+    </div>
+  </div>
+
+  <!-- ====== PHASE 2: CASE ENTRY ====== -->
+  <div id="phaseCase" class="hidden">
+    <div class="card">
+      <h2>הזנת תיאור מקרה</h2>
+      <p class="lead">תארו את המקרה בשפה חופשית. המערכת תנתח ותציע את המרכזים המתאימים, עם הסבר לכל אחד.</p>
+      <textarea id="caseText" style="min-height:150px" placeholder="לדוגמה: נער בן 14, כשלושה חודשים לאחר תאונת דרכים שבה נפצע אביו קשה. מאז התקפי חרדה, סירוב לנסוע ברכב, ירידה בתפקוד הלימודי והימנעות חברתית. בבית מתח רב..."></textarea>
+      <div class="note" style="margin-top:10px">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+        <span>שמרו על פרטיות: הימנעו מפרטים מזהים מיותרים (שם מלא, ת"ז) בשלב זה. פרטים מזהים יוזנו בטופס ההפניה עצמו בלבד.</span>
+      </div>
+      <div class="btnrow" style="margin-top:14px">
+        <button class="btn primary" id="matchBtn" onclick="runMatch()">מצא מרכזים מתאימים</button>
+        <button class="btn ghost sm" onclick="loadSampleCase()">📋 מקרה לדוגמה</button>
+        <button class="btn ghost sm" onclick="goSetup()">← חזרה להגדרת מרכזים</button>
+      </div>
+      <div class="statusline" id="matchStatus"></div>
+    </div>
+
+    <div id="results"></div>
+    <div id="delibBarHost"></div>
+  </div>
+
+  <!-- ====== PHASE 3: FORM / SEND ====== -->
+  <div id="phaseForm" class="hidden">
+    <div class="card">
+      <button class="btn ghost sm" onclick="backToResults()">← חזרה לתוצאות ההתאמה</button>
+      <h2 id="formTitle" style="margin-top:12px">טופס הפניה</h2>
+      <p class="lead" id="formSub"></p>
+      <div class="btnrow" style="margin:4px 0 14px">
+        <button class="btn accent" id="autofillBtn" onclick="autofill()">✨ מלא עבורי מתוך תיאור המקרה</button>
+      </div>
+      <div id="missHost"></div>
+      <div id="formFields"></div>
+      <div class="sep"></div>
+      <div class="btnrow">
+        <button class="btn primary" onclick="sendReferral()">שליחת הפניה למרכז ←</button>
+      </div>
+      <div class="statusline" id="sendStatus"></div>
+    </div>
+  </div>
+
+  <!-- ====== DELIBERATION RESULT ====== -->
+  <div id="phaseDelib" class="hidden">
+    <div class="card">
+      <button class="btn ghost sm" onclick="backToResults()">← חזרה</button>
+      <h2 style="margin-top:12px">התלבטות — נשלח להתייעצות</h2>
+      <p class="lead">תיאור המקרה (ללא טופס מלא) נשלח למרכזים הנבחרים. כל מרכז רואה בין אילו מרכזים אתם מתלבטים, ומשיב בנפרד.</p>
+      <div id="delibResults"></div>
+    </div>
+  </div>
+
+  <!-- ====== DASHBOARD ====== -->
+  <div id="phaseDashboard" class="hidden">
+    <div class="card" style="background:linear-gradient(135deg,var(--primary),var(--primary-d));color:#fff;border:none">
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+        <div>
+          <h2 style="color:#fff;font-size:23px">דאשבורד הנהלת שפ"ח</h2>
+          <p style="color:#cfe2dc;margin:4px 0 0;font-size:14px">תמונת מצב כוללת של ההפניות והמרכזים · רבעון נוכחי</p>
+        </div>
+        <span class="src-badge" style="margin-inline-start:auto;background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.3)">נתוני הדגמה</span>
+      </div>
+    </div>
+    <div id="dashContent"></div>
+  </div>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ STATE ============ */
+const S = {
+  centers: [],        // {id,name,type,desc,crit,email,fields:[{id,label,type,required,options}]}
+  draftFields: [],    // fields being built for the center under construction
+  formMode: 'upload',
+  caseText: '',
+  matches: [],        // [{id,relevant,relevance,explanation}]
+  chats: {},          // centerId -> [{role,text}]
+  selected: null,     // center id for form
+  formValues: {},     // fieldId -> value
+  autoFilled: {},     // fieldId -> bool
+};
+let fieldSeq = 0, centerSeq = 0;
+const uid = p => p + (++fieldSeq) + '_' + Date.now().toString(36);
+
+/* דמו: כל שדות הטופס אינם חובה, כדי לאפשר שליחה חופשית */
+const DEMO_ALL_OPTIONAL = true;
+const req = f => DEMO_ALL_OPTIONAL ? false : !!f.required;
+
+/* ============ API (with timeout; callers fall back locally) ============ */
+async function claude(messages, opts={}){
+  const ctrl = new AbortController();
+  const to = setTimeout(()=>ctrl.abort(), 14000);
+  try{
+    const body = { model:"claude-sonnet-4-20250514", max_tokens:1000, messages };
+    if(opts.system) body.system = opts.system;
+    const r = await fetch("https://api.anthropic.com/v1/messages",{
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body:JSON.stringify(body), signal:ctrl.signal
+    });
+    if(!r.ok){ throw new Error("API "+r.status); }
+    const d = await r.json();
+    return d.content.filter(b=>b.type==="text").map(b=>b.text).join("\n");
+  } finally { clearTimeout(to); }
+}
+
+/* ============ LOCAL MATCHING ENGINE (offline fallback) ============ */
+const STOP=new Set(['של','עם','את','אל','כי','גם','אבל','או','כל','מאוד','יותר','פחות','מתאים','ללא','לפי','לא','הוא','היא','הם','אינו','אינה','זה','זו','בין','אצל','ועד','כמו','יש','אין','היה','הייתה','כאשר','בעת','רב','רבה','אחר','כגון','וכן','אך','רק','עוד','אשר','הזה','אלה']);
+function norm(s){ return (s||'').replace(/[\u0591-\u05C7]/g,'').replace(/[^\u0590-\u05FF\s]/g,' ').replace(/\s+/g,' ').trim(); }
+function tokens(s){ return norm(s).split(' ').filter(w=>w.length>=3 && !STOP.has(w)); }
+function uniq(a){ return [...new Set(a)]; }
+function stripPref(w){ return w.replace(/^(ו|ה|ב|ל|מ|כ|ש)(?=.{2,})/,''); }
+function wordMatch(a,b){ a=stripPref(a); b=stripPref(b);
+  if(a.length<3||b.length<3) return 0;
+  if(a===b) return 1;
+  if(a.includes(b)||b.includes(a)) return 0.8;
+  if(a.slice(0,3)===b.slice(0,3)) return 0.5;
+  return 0; }
+function critParts(c){ const t=c.crit||''; const m=t.search(/(פחות מתאים|לא מתאים|אינו מתאים)/);
+  return m>=0 ? {pos:t.slice(0,m), neg:t.slice(m)} : {pos:t, neg:''}; }
+function localMatch(caseText){
+  const cTok=tokens(caseText);
+  const scored=S.centers.map(c=>{
+    const {pos,neg}=critParts(c);
+    const posKw=uniq(tokens(pos+' '+(c.desc||'')+' '+(c.type||'')+' '+(c.name||'')));
+    const negKw=uniq(tokens(neg));
+    let score=0; const matched=[];
+    posKw.forEach(k=>{ let best=0; cTok.forEach(w=>{const m=wordMatch(k,w); if(m>best)best=m;});
+      if(best>0){ score+=best; if(best>=0.5) matched.push(k); } });
+    let nscore=0; const nmatched=[];
+    negKw.forEach(k=>{ let best=0; cTok.forEach(w=>{const m=wordMatch(k,w); if(m>best)best=m;});
+      if(best>=0.5){ nscore+=best; nmatched.push(k); } });
+    return {center:c, score, matched:uniq(matched).slice(0,5), nmatched:uniq(nmatched).slice(0,4)};
+  });
+  const max=Math.max(1,...scored.map(s=>s.score));
+  scored.forEach(s=>{ const ratio=s.score/max;
+    s.relevant = s.score>=1 && ratio>=0.34;
+    s.relevance = ratio>=0.66?'high':ratio>=0.34?'medium':'low';
+    s.explanation = localExplain(s); });
+  scored.sort((a,b)=> a.relevant===b.relevant ? (b.score-a.score) : (a.relevant?-1:1));
+  return scored.map(s=>({id:s.center.id, center:s.center, relevant:s.relevant,
+    relevance:s.relevant?s.relevance:'low', explanation:s.explanation}));
+}
+function localExplain(s){
+  if(s.relevant){
+    const kw=s.matched.length?('מאפיינים תואמים שזוהו: '+s.matched.join(', ')+'. '):'';
+    const lvl=s.relevance==='high'?'התאמה גבוהה':'התאמה חלקית';
+    return kw+(s.center.type||s.center.name)+' מתאים למאפיינים שעלו בתיאור המקרה ('+lvl+'). זוהי המלצה בלבד — ההחלטה בידי הפסיכולוג.';
+  }
+  if(s.nmatched.length) return 'בתיאור עלו מאפיינים ('+s.nmatched.join(', ')+') שאינם בליבת ההתמחות של '+(s.center.type||s.center.name)+'; ייתכן שמרכז אחר יתאים יותר.';
+  return 'לא זוהו בתיאור מאפיינים מובהקים התואמים את '+(s.center.type||s.center.name)+'. אפשר לפתוח דיון ולבחון.';
+}
+function localFill(){
+  const c=S.centers.find(x=>x.id===S.selected); const t=S.caseText||'';
+  const values={}, missing=[];
+  const ageM=t.match(/(?:בן|בת|גיל)\s*(\d{1,2})/);
+  const age=ageM?ageM[1]:null;
+  c.fields.forEach(f=>{ const L=f.label||'';
+    if(/גיל/.test(L) && age){ values[f.id]=age; }
+    else if(/(סיבת|סימפטום|תיאור|מצב|בעיה|אבחנה|הפניה)/.test(L) && (f.type==='textarea')){ values[f.id]= t.length>220? t.slice(0,220)+'…' : t; }
+    else if(req(f)){ missing.push(f.id); } });
+  return {values, missing};
+}
+function localChatReply(cid){
+  const c=S.centers.find(x=>x.id===cid); const m=S.matches.find(x=>x.id===cid);
+  const lvl=m?(m.relevance==='high'?'התאמה גבוהה':m.relevance==='medium'?'התאמה חלקית':'התאמה נמוכה'):'';
+  const crit=(c.crit||'').slice(0,90);
+  return 'בהתבסס על קריטריוני '+(c.type||c.name)+(crit?(' ('+crit+'…)'):'')+' ותיאור המקרה — '+
+    ((m&&m.relevant)?('נראה רלוונטי ('+lvl+'). '):'ההתאמה פחות מובהקת. ')+
+    'אם יש מידע נוסף שעשוי לשנות את התמונה, ציינו אותו ונבחן מחדש. זכרו שזו המלצה בלבד.';
+}
+
+/* ============ LIVE "Claude is working" indicator ============ */
+function aiLive(el, stages){
+  let i=0;
+  const render=()=>{ el.innerHTML='<span class="ai-live"><span class="ai-dot"></span>'+
+    '<span class="ai-name">Claude</span><span class="ai-stage">'+stages[i%stages.length]+'</span></span>'; };
+  render();
+  const t=setInterval(()=>{ i++; render(); }, 1700);
+  return ()=>clearInterval(t);
+}
+function aiBadge(used){
+  return used==='ai'
+    ? '<span class="src-badge src-ai">✦ נותח על ידי Claude</span>'
+    : '<span class="src-badge src-local">ניתוח מקומי (ללא חיבור ל‑Claude)</span>';
+}
+function parseJSON(t){
+  let s = t.replace(/```json/gi,'').replace(/```/g,'').trim();
+  const a=s.indexOf('{'), b=s.lastIndexOf('}');
+  if(a>=0&&b>=0) s=s.slice(a,b+1);
+  return JSON.parse(s);
+}
+function toast(m){ const t=document.getElementById('toast'); t.textContent=m; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2200); }
+
+/* ============ PHASE 1: SETUP ============ */
+function setFormMode(m){
+  S.formMode=m;
+  document.getElementById('segUpload').classList.toggle('on',m==='upload');
+  document.getElementById('segManual').classList.toggle('on',m==='manual');
+  document.getElementById('uploadMode').classList.toggle('hidden',m!=='upload');
+  document.getElementById('manualMode').classList.toggle('hidden',m!=='manual');
+}
+
+function renderDraftFields(){
+  const host=document.getElementById('extractedFields');
+  if(!S.draftFields.length){ host.innerHTML=''; return; }
+  host.innerHTML = '<div class="lab" style="margin-top:12px;font-size:13.5px">שדות הטופס הדיגיטלי ('+S.draftFields.length+'):</div>';
+  S.draftFields.forEach((f,i)=>{
+    const row=document.createElement('div'); row.className='fieldrow';
+    row.innerHTML =
+      '<input type="text" value="'+escAttr(f.label)+'" oninput="S.draftFields['+i+'].label=this.value">'+
+      '<select onchange="S.draftFields['+i+'].type=this.value">'+
+        opt('text','טקסט קצר',f.type)+opt('textarea','טקסט ארוך',f.type)+opt('select','בחירה',f.type)+
+        opt('date','תאריך',f.type)+opt('number','מספר',f.type)+opt('boolean','כן/לא',f.type)+opt('file','קובץ',f.type)+
+      '</select>'+
+      '<label class="reqtog"><input type="checkbox" '+(f.required?'checked':'')+' onchange="S.draftFields['+i+'].required=this.checked"> חובה</label>'+
+      '<button class="x" onclick="S.draftFields.splice('+i+',1);renderDraftFields()">×</button>';
+    host.appendChild(row);
+  });
+}
+function opt(v,l,sel){ return '<option value="'+v+'" '+(sel===v?'selected':'')+'>'+l+'</option>'; }
+function escAttr(s){ return (s||'').replace(/"/g,'&quot;'); }
+function escHtml(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function addManualField(){
+  S.draftFields.push({id:uid('f'),label:'',type:'text',required:false,options:[]});
+  renderDraftFields();
+}
+
+async function digitizeForm(ev){
+  const file = ev.target.files[0]; if(!file) return;
+  const status=document.getElementById('digiStatus');
+  const stop=aiLive(status,['מתחבר ל‑Claude…','Claude קורא את הטופס שהועלה…','Claude מזהה את השדות…','Claude בונה גרסה דיגיטלית…']);
+  try{
+    const b64 = await fileToB64(file);
+    const isPdf = file.type==='application/pdf';
+    const src = isPdf
+      ? {type:"document",source:{type:"base64",media_type:"application/pdf",data:b64}}
+      : {type:"image",source:{type:"base64",media_type:file.type||"image/png",data:b64}};
+    const txt = await claude([{role:"user",content:[ src,
+      {type:"text",text:'זהו טופס הפניה למרכז טיפולי. חלץ את שדות הטופס. החזר אך ורק JSON בפורמט: {"fields":[{"label":"שם השדה בעברית","type":"text|textarea|select|date|number|boolean|file","required":true}]} ללא טקסט נוסף וללא Markdown.'}
+    ]}]);
+    const data = parseJSON(txt);
+    S.draftFields = (data.fields||[]).map(f=>({id:uid('f'),label:f.label||'שדה',type:f.type||'text',required:!!f.required,options:f.options||[]}));
+    if(!S.draftFields.length) throw new Error('empty');
+    stop();
+    status.innerHTML='<span style="color:var(--hi);font-weight:600">✦ Claude זיהה '+S.draftFields.length+' שדות — ניתן לערוך למטה</span>';
+    renderDraftFields();
+  }catch(e){
+    stop();
+    console.warn('Claude digitize unavailable:', e);
+    status.innerHTML='<span style="color:#b25b5b">לא ניתן לעבד את הקובץ כעת (אין חיבור ל‑Claude). אפשר לבנות את הטופס ידנית — לחצו "בנייה ידנית".</span>';
+  }
+}
+function fileToB64(file){
+  return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result.split(',')[1]);r.onerror=rej;r.readAsDataURL(file);});
+}
+
+function saveCenter(){
+  const name=val('cName'), type=val('cType');
+  if(!name){ toast('נא להזין שם מרכז'); return; }
+  S.centers.push({
+    id:'c'+(++centerSeq), name, type, desc:val('cDesc'), crit:val('cCrit'),
+    email:val('cEmail')||'center@jerusalem.muni.il',
+    fields: S.draftFields.length?S.draftFields:defaultFields()
+  });
+  // reset draft
+  ['cName','cType','cDesc','cCrit','cEmail'].forEach(id=>document.getElementById(id).value='');
+  S.draftFields=[]; renderDraftFields();
+  document.getElementById('digiStatus').innerHTML='';
+  setFormMode('upload');
+  renderCenters();
+  toast('המרכז נשמר ✓');
+}
+function defaultFields(){
+  return [
+    {id:uid('f'),label:'שם המטופל',type:'text',required:true},
+    {id:uid('f'),label:'גיל',type:'number',required:true},
+    {id:uid('f'),label:'סיבת ההפניה',type:'textarea',required:true},
+  ];
+}
+function val(id){ return document.getElementById(id).value.trim(); }
+
+function renderCenters(){
+  const list=document.getElementById('centerList');
+  document.getElementById('emptyCenters').classList.toggle('hidden',S.centers.length>0);
+  document.getElementById('ccount').textContent = S.centers.length?('('+S.centers.length+')'):'';
+  list.innerHTML='';
+  S.centers.forEach((c,i)=>{
+    const d=document.createElement('div'); d.className='ccard fade';
+    d.innerHTML =
+      '<div style="flex:1"><div class="name">'+escHtml(c.name)+'</div>'+
+      '<div class="meta">'+escHtml(c.type||'')+' · טופס בן '+c.fields.length+' שדות · '+escHtml(c.email)+'</div></div>'+
+      '<span class="ctag">'+(c.type?escHtml(c.type.split(' ')[0]):'מרכז')+'</span>'+
+      '<button class="x" title="הסר" onclick="S.centers.splice('+i+',1);renderCenters()">×</button>';
+    list.appendChild(d);
+  });
+  document.getElementById('finishBtn').disabled = S.centers.length===0;
+}
+
+function loadExamples(){
+  const F=(l,t,r,o)=>({id:uid('f'),label:l,type:t,required:r,options:o||[]});
+  S.centers = [
+    { id:'c'+(++centerSeq), name:'טיפול משפחתי', type:'טיפול משפחתי ארוך טווח',
+      desc:'תהליך פסיכולוגי שמטרתו לשפר את הדינמיקה בין בני המשפחה. הטיפול ממוקד בקשרים בין בני המשפחה ולא רק בבעיה של פרט בה, במטרה ליצור שינוי ביחסים ובאווירה המשפחתית.',
+      crit:'מוטיבציה של כל בני המשפחה לקחת חלק בטיפול.',
+      email:'HaAodrei@jerusalem.muni.il',
+      fields:[
+        F('תאריך הפנייה','date',false),
+        F('הפסיכולוג המפנה','text',true),
+        F('טלפון','text',false),
+        F('תחנה','text',false),
+        F('שם המשפחה','text',true),
+        F('טלפון אב','text',false),
+        F('טלפון אם','text',false),
+        F('שם הילד','text',true),
+        F('תעודת זהות','text',false),
+        F('כיתה','text',false),
+        F('בי"ס/גן','text',false),
+        F('האם יש תיק בשרות','boolean',false),
+        F('יוזם ההפנייה','text',false),
+        F('סיבת הפנייה למרכז (שיקולים ספציפיים להפניה לטיפול משפחתי)','textarea',true),
+        F('הרכב המשפחה וגילאי הילדים','textarea',true),
+        F('התערבויות קודמות במשפחה (אבחון, השמה, טיפולים וכו'+"'"+')','textarea',false),
+        F('האם המשפחה מטופלת ברווחה (סוג המעורבות של הלשכה)','textarea',false),
+        F('האם התקיימו מפגשים בין ההורים וצוות בי"ס? מה מאפיין את הקשר בין שתי המערכות?','textarea',false),
+        F('שיחת הכנה לטיפול משפחתי (עם מי וכיצד ההורים מבינים את הצורך בטיפול משפחתי?)','textarea',false),
+        F('עמדת ההורים (כולל גמישות בלוח הזמנים וניידות)','textarea',false),
+        F('עמדת בית הספר לפגישה בין מערכתית ומהי המעורבות של פסיכולוג בי"ס במשפחה','textarea',false)
+      ] },
+    { id:'c'+(++centerSeq), name:'טיפול קוגניטיבי התנהגותי', type:'טיפול קוגניטיבי התנהגותי קצר טווח',
+      desc:'טיפול פסיכולוגי שמטרתו להוביל שינוי רגשי והקלה סימפטומטית דרך שינוי דפוסי חשיבה ודפוסי התנהגות.',
+      crit:'ילדים בכיתות ה׳–י׳ אשר להם קשיים ממוקדים, והם והוריהם בעלי מוטיבציה לשינוי ולהגעה לפגישות.',
+      email:'efrat_shr@jerusalem.muni.il, Bzshlomit@jerusalem.muni.il',
+      fields:[
+        F('שם הילד','text',true),
+        F('ת.ז.','text',false),
+        F('תאריך לידה','date',false),
+        F('טלפון בבית','text',false),
+        F('גן/בי"ס','text',false),
+        F('כתה','text',true),
+        F('שם האב','text',false),
+        F('טלפון סלולרי אב','text',false),
+        F('שם האם','text',false),
+        F('טלפון סלולרי אם','text',false),
+        F('סטטוס משפחתי','select',false,['נשואים','גרושים','פרודים','אחר']),
+        F('כתובת','text',false),
+        F('שכונה','text',false),
+        F('כתובת מייל','text',false),
+        F('תאריך מילוי השאלון','date',false),
+        F('שם הגורם המפנה ותפקיד','text',true),
+        F('מספר טלפון של המפנה','text',false),
+        F('סיבת הפנייה (תיאור הבעיה, מתי החלה והשפעתה על תפקוד התלמיד/ה)','textarea',true),
+        F('רקע משפחתי (מספר ילדים, מיקום, קשר עם ההורים והאחים, אירועים מיוחדים)','textarea',false),
+        F('תפקוד לימודי','textarea',true),
+        F('תפקוד חברתי (יצירת קשר, שיתוף פעולה, סגנון חיברות, הבנת מצבים חברתיים)','textarea',true),
+        F('תפקוד התנהגותי (נורמות, עמידה בכללים, הישמעות לסמכות, עצמאות, הימנעות)','textarea',true),
+        F('תפקוד רגשי (מצבי רוח, ויסות, הסתגלות, התמודדות עם אתגרים)','textarea',true),
+        F('כיצד ההורים ניסו להתמודד עד כה (כולל טיפולים קודמים וטיפול תרופתי)','textarea',false),
+        F('כיצד בית הספר ניסה להתמודד עם הבעיה','textarea',false),
+        F('שיחות הכנה עם ההורים (תאריך, משתתפים, נושאים עיקריים)','textarea',false),
+        F('עמדת שני ההורים ומוכנות לקחת חלק פעיל בתהליך','textarea',true),
+        F('עמדת הילד (מודעות לבעיה, מוטיבציה לשינוי, מחויבות להגיע לפגישות)','textarea',true),
+        F('האם הילד עבר אבחון?','boolean',false),
+        F('מתי ואיזה אבחון?','text',false),
+        F('האם ההורים/הילד עברו תהליך טיפולי?','boolean',false),
+        F('שם המטפל/מקום הטיפול ומתי','text',false)
+      ] },
+    { id:'c'+(++centerSeq), name:'היחידה לפסיכולוגיה שיקומית', type:'טיפול פסיכולוגי שיקומי ואבחון נוירופסיכולוגי',
+      desc:'טיפול פרטני והדרכת הורים לילדים המתמודדים עם קשיים רגשיים על רקע נכות פיזית, מגבלה או מחלה כרונית, וכן אבחון נוירופסיכולוגי.',
+      crit:'ילדים בגילאי 5–18 הלומדים בחינוך הרגיל ומתמודדים עם קשיים רגשיים בעקבות נכות, לקות או מחלה כרונית.',
+      email:'Gririt@jerusalem.muni.il',
+      fields:[
+        F('שם הילד/ה','text',true),
+        F('ת.ז.','text',false),
+        F('תאריך לידה','date',false),
+        F('מגדר','select',false,['זכר','נקבה','אחר']),
+        F('בי"ס','text',false),
+        F('כיתה','text',false),
+        F('שמות ההורים ומספרי טלפון','textarea',true),
+        F('מצב משפחתי של ההורים','text',false),
+        F('תאריך מילוי השאלון','date',false),
+        F('כתובת מגורים/שכונה','text',false),
+        F('כתובת מייל','text',false),
+        F('שם הגורם המפנה (פסיכולוג/יועצת/אחר)','text',true),
+        F('מספרי הטלפון של המפנה (בית/סלולרי)','text',false),
+        F('סיבת הפניה לטיפול (תיאור הבעיה, מתי החלה והשפעתה על תפקוד הילד/ה)','textarea',true),
+        F('מהי האבחנה/הלקות/המגבלה בגינה מופנה? טיפול רפואי/תרופתי/פרא-רפואי וטיפולים בעבר','textarea',true),
+        F('האם הילד/ה עבר/ה אבחון בעבר?','boolean',false),
+        F('איזה אבחון, מתי ובאיזו מסגרת?','text',false),
+        F('האם הילד/ה עבר/ה תהליך טיפול רגשי/פסיכולוגי?','boolean',false),
+        F('איזה טיפול, מתי ובאיזו מסגרת?','text',false),
+        F('האם זקוק/ה להנגשה?','boolean',false),
+        F('האם קיים עו"ס מלווה?','boolean',false),
+        F('עמדת ההורים ומוכנותם לקחת חלק פעיל בתהליך (הגעה סדירה לפגישות הדרכת הורים)','textarea',true),
+        F('עמדת הילד/ה כלפי ההתערבות (מודעות לבעיה, מוטיבציה לשינוי, מחויבות לפגישות)','textarea',true),
+        F('תארו את תפקוד הילד/ה (לימודי, חברתי, רגשי-התנהגותי, סימני מצוקה, סימפטומים)','textarea',true),
+        F('הערות נוספות ומידת הדחיפות של הטיפול','textarea',false),
+        F('תחנות שפ"ח אליהן ניתן להגיע','multi',false,['תלפיות','רמות','מ. העיר','פ. זאב','בית חנינא']),
+        F('מסמכים נלווים (מסמכים רפואיים, אבחונים, סיכומי טיפול)','file',false)
+      ] },
+  ];
+  renderCenters();
+  toast('נטענו 3 מרכזי דוגמה ✓');
+  document.getElementById('centerListCard').scrollIntoView({behavior:'smooth'});
+}
+
+function finishSetup(){ navGo('case'); }
+function goSetup(){ navGo('setup'); }
+
+/* ============ PHASE 2: MATCHING ============ */
+/* מקרים לדוגמה — ניתן להוסיף כאן עוד בעתיד; הכפתור יעבור ביניהם */
+const SAMPLE_CASES = [
+  'תלמיד בכיתה ז׳, בן 13. בחצי השנה האחרונה חלה ירידה ניכרת בתפקוד הלימודי, סירוב להגיע לבית הספר בחלק מהימים וקשיי הירדמות. ההורים מתארים התפרצויות זעם בבית והימנעות הולכת וגוברת ממצבים חברתיים. ברקע, מתח מתמשך בבית על רקע פרידת ההורים, והילד נמצא בתווך בין השניים. אין רקע רפואי או נכות. הוריו והוא מביעים נכונות להגיע לפגישות. הופנה על ידי יועצת בית הספר.'
+];
+let sampleIdx = 0;
+function loadSampleCase(){
+  const ta=document.getElementById('caseText');
+  ta.value = SAMPLE_CASES[sampleIdx % SAMPLE_CASES.length];
+  sampleIdx++;
+  ta.focus();
+  toast('נטען מקרה לדוגמה ✓');
+}
+async function runMatch(){
+  const t=val('caseText'); if(!t){ toast('נא להזין תיאור מקרה'); return; }
+  S.caseText=t; S.chats={};
+  const btn=document.getElementById('matchBtn'); const st=document.getElementById('matchStatus');
+  btn.disabled=true; btn.innerHTML='<span class="spin"></span> מנתח...';
+  const stop=aiLive(st,['מתחבר ל‑Claude…','Claude קורא את תיאור המקרה…','Claude משווה מול קריטריוני המרכזים…','Claude מנסח הסברים…']);
+  let used='ai';
+  try{
+    const centersDesc = S.centers.map(c=>({id:c.id,name:c.name,type:c.type,description:c.desc,criteria:c.crit}));
+    const sys='אתה עוזר לפסיכולוגים בשפ"ח לבחור מרכז טיפולי. אתה ממליץ בלבד ואינך מאבחן או מקבל החלטה קלינית. ההסברים מתבססים על קריטריוני המרכזים בלבד. אל תמציא פרטים שלא הופיעו בתיאור המקרה.';
+    const prompt='תיאור מקרה:\n"'+t+'"\n\nמרכזים זמינים:\n'+JSON.stringify(centersDesc,null,1)+
+      '\n\nדרג כל מרכז. החזר אך ורק JSON: {"results":[{"id":"<id>","relevant":true/false,"relevance":"high|medium|low","explanation":"2 משפטים תמציתיים בעברית המנמקים על בסיס תיאור המקרה והקריטריונים"}]} ללא טקסט נוסף.';
+    const txt = await claude([{role:"user",content:prompt}],{system:sys});
+    const data = parseJSON(txt);
+    const order={high:0,medium:1,low:2};
+    S.matches = (data.results||[]).map(r=>({...r, center:S.centers.find(c=>c.id===r.id)})).filter(r=>r.center);
+    if(!S.matches.length) throw new Error('empty');
+    S.matches.sort((a,b)=>(a.relevant===b.relevant)?(order[a.relevance]-order[b.relevance]):(a.relevant?-1:1));
+  }catch(e){
+    console.warn('Claude match unavailable, using local engine:', e);
+    used='local';
+    S.matches = localMatch(t);
+  }finally{
+    stop();
+    btn.disabled=false; btn.textContent='מצא מרכזים מתאימים';
+  }
+  renderResults();
+  st.innerHTML = aiBadge(used);
+}
+
+function relLabel(r){ return r==='high'?'התאמה גבוהה':r==='medium'?'התאמה בינונית':'התאמה נמוכה'; }
+function relClass(r){ return r==='high'?'b-high':r==='medium'?'b-mid':'b-low'; }
+
+function renderResults(){
+  const host=document.getElementById('results'); host.innerHTML='';
+  const rel=S.matches.filter(m=>m.relevant), not=S.matches.filter(m=>!m.relevant);
+
+  const wrap=document.createElement('div'); wrap.className='card fade';
+  wrap.innerHTML='<h2 style="font-size:19px">מרכזים מתאימים <span class="muted" style="font-weight:400;font-size:14px">('+rel.length+')</span></h2>'+
+    '<p class="lead" style="margin-bottom:8px">בחרו מרכז להפניה מלאה, או שלחו אחד או יותר להתייעצות.</p>';
+  rel.forEach(m=>wrap.appendChild(relCard(m)));
+  if(!rel.length) wrap.innerHTML+='<p class="muted">לא נמצאו מרכזים מתאימים מובהקים. בדקו במרכזים שאינם מתאימים או פתחו דיון.</p>';
+
+  if(not.length){
+    const nc=document.createElement('div'); nc.className='card fade';
+    nc.innerHTML='<h2 style="font-size:18px">מרכזים שאינם מתאימים <span class="muted" style="font-weight:400;font-size:14px">('+not.length+')</span></h2>'+
+      '<p class="lead" style="margin-bottom:10px">לחיצה תחשוף את ההסבר. אפשר גם לפתוח דיון ולהתלבט אולי בכל זאת המרכז מתאים.</p>';
+    not.forEach(m=>nc.appendChild(notRelCard(m)));
+    host.appendChild(wrap); host.appendChild(nc);
+  } else { host.appendChild(wrap); }
+  renderDelibBar();
+}
+
+function relCard(m){
+  const d=document.createElement('div'); d.className='mcard'; d.id='mc_'+m.id;
+  const on=delibSet.has(m.id);
+  d.innerHTML =
+    '<div class="mhead"><span class="name">'+escHtml(m.center.name)+'</span>'+
+    '<span class="badge '+relClass(m.relevance)+'">'+relLabel(m.relevance)+'</span></div>'+
+    '<div class="expl">'+escHtml(m.explanation)+'</div>'+
+    '<div class="btnrow"><button class="btn primary sm" onclick="chooseCenter(\''+m.id+'\')">בחר מרכז זה ←</button>'+
+    '<button class="btn ghost sm" onclick="toggleChat(\''+m.id+'\')">💬 פתח דיון</button>'+
+    '<button class="btn ghost sm delib-btn'+(on?' on':'')+'" id="delibbtn_'+m.id+'" onclick="sendForConsult(\''+m.id+'\')">'+(on?'✓ נבחר להתייעצות':'שלח להתייעצות')+'</button></div>'+
+    '<div id="chat_'+m.id+'"></div>';
+  return d;
+}
+function notRelCard(m){
+  const d=document.createElement('details'); d.className='notrel';
+  const on=delibSet.has(m.id);
+  d.innerHTML =
+    '<summary><svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>'+
+    escHtml(m.center.name)+' <span class="badge b-low" style="margin-inline-start:auto">לא מתאים</span></summary>'+
+    '<div class="inner"><div class="expl" style="border-color:#bbb">'+escHtml(m.explanation)+'</div>'+
+    '<div class="btnrow"><button class="btn ghost sm" onclick="toggleChat(\''+m.id+'\')">💬 פתח דיון — אולי בכל זאת מתאים?</button>'+
+    '<button class="btn ghost sm delib-btn'+(on?' on':'')+'" id="delibbtn_'+m.id+'" onclick="sendForConsult(\''+m.id+'\')">'+(on?'✓ נבחר להתייעצות':'שלח להתייעצות')+'</button>'+
+    '<button class="btn ghost sm" onclick="chooseCenter(\''+m.id+'\')">בחר בכל זאת</button></div>'+
+    '<div id="chat_'+m.id+'"></div></div>';
+  return d;
+}
+
+/* ===== chat ===== */
+function toggleChat(cid){
+  const host=document.getElementById('chat_'+cid);
+  if(host.dataset.open==='1'){ host.innerHTML=''; host.dataset.open='0'; return; }
+  host.dataset.open='1';
+  if(!S.chats[cid]) S.chats[cid]=[];
+  host.innerHTML =
+    '<div class="chat"><div class="log" id="log_'+cid+'"></div>'+
+    '<div class="bar"><input type="text" id="cin_'+cid+'" placeholder="שאלו על ההתאמה..." onkeydown="if(event.key===\'Enter\')sendChat(\''+cid+'\')">'+
+    '<button class="btn primary sm" onclick="sendChat(\''+cid+'\')">שלח</button></div></div>';
+  renderChat(cid);
+}
+function renderChat(cid){
+  const log=document.getElementById('log_'+cid); if(!log) return;
+  log.innerHTML = S.chats[cid].map(m=>'<div class="msg '+(m.role==='user'?'u':'a')+'">'+escHtml(m.text)+'</div>').join('');
+  log.scrollTop=log.scrollHeight;
+}
+async function sendChat(cid){
+  const inp=document.getElementById('cin_'+cid); const text=inp.value.trim(); if(!text) return;
+  inp.value='';
+  S.chats[cid].push({role:'user',text}); renderChat(cid);
+  const log=document.getElementById('log_'+cid);
+  log.innerHTML+='<div class="msg a" id="typing_'+cid+'"><span class="ai-live"><span class="ai-dot"></span><span class="ai-name">Claude</span> חושב…</span></div>'; log.scrollTop=log.scrollHeight;
+  const c=S.centers.find(x=>x.id===cid);
+  const m=S.matches.find(x=>x.id===cid);
+  const sys='אתה עוזר לפסיכולוג בשפ"ח לבחון התאמה למרכז "'+c.name+'". אתה ממליץ בלבד, לא מאבחן. ענה תמציתי בעברית (2-4 משפטים). אם הפסיכולוג מספק מידע חדש שמשנה את ההערכה — עדכן בכנות.';
+  const ctx='תיאור המקרה:\n"'+S.caseText+'"\n\nפרטי המרכז: '+JSON.stringify({type:c.type,desc:c.desc,crit:c.crit})+
+    '\nההערכה הראשונית: '+(m?('רלוונטיות '+m.relevance+' — '+m.explanation):'לא דורג')+'\n\n';
+  const msgs=[{role:'user',content:ctx+'שאלת/הערת הפסיכולוג: '+text}];
+  try{
+    const resp=await claude(msgs,{system:sys});
+    if(!resp || !resp.trim()) throw new Error('empty');
+    S.chats[cid].push({role:'assistant',text:resp.trim()});
+  }catch(e){
+    console.warn('Claude chat unavailable, local reply:', e);
+    S.chats[cid].push({role:'assistant',text:localChatReply(cid)});
+  }
+  renderChat(cid);
+}
+
+/* ===== deliberation / consultation ===== */
+let delibSet=new Set();
+let consultAsk=false;
+function sendForConsult(cid){
+  const on = !delibSet.has(cid);
+  on?delibSet.add(cid):delibSet.delete(cid);
+  const b=document.getElementById('delibbtn_'+cid);
+  if(b){ b.classList.toggle('on',on); b.textContent = on?'✓ נבחר להתייעצות':'שלח להתייעצות'; }
+  consultAsk = on;                 // לאחר הוספה — שואלים אם יש עוד
+  renderDelibBar();
+  if(on){ const h=document.getElementById('delibBarHost'); if(h) h.scrollIntoView({behavior:'smooth',block:'center'}); }
+}
+function delibAddMore(){ consultAsk=false; renderDelibBar(); }
+function renderDelibBar(){
+  const host=document.getElementById('delibBarHost'); host.innerHTML='';
+  if(delibSet.size===0) return;
+  const names=[...delibSet].map(id=>S.centers.find(c=>c.id===id).name).join(' · ');
+  const bar=document.createElement('div'); bar.className='delibbar fade';
+  if(consultAsk){
+    bar.innerHTML='<span class="txt">נבחרו '+delibSet.size+' מרכזים להתייעצות: '+escHtml(names)+'.<br>האם יש עוד מרכזים שתרצו להתייעץ עמם?</span>'+
+      '<button class="btn ghost sm" style="margin-inline-start:auto" onclick="delibAddMore()">יש עוד מרכזים</button>'+
+      '<button class="btn accent sm" onclick="sendDelib()">לא, המשך לשליחה ←</button>';
+  } else {
+    bar.innerHTML='<span class="txt">נבחרו '+delibSet.size+' מרכזים להתייעצות: '+escHtml(names)+'. סמנו «שלח להתייעצות» במרכז נוסף, או המשיכו.</span>'+
+      '<button class="btn accent sm" style="margin-inline-start:auto" onclick="sendDelib()">המשך לשליחה ←</button>';
+  }
+  host.appendChild(bar);
+}
+function sendDelib(){
+  const ids=[...delibSet]; const names=ids.map(id=>S.centers.find(c=>c.id===id).name);
+  navGo('delib');
+  // בדמו: בדיוק מרכז אחד יחזיר "רלוונטי", ורק אליו ניתן להמשיך להפניה מלאה
+  const relevantId = ids[Math.floor(Math.random()*ids.length)];
+  const host=document.getElementById('delibResults'); host.innerHTML='';
+  ids.forEach(id=>{
+    const c=S.centers.find(x=>x.id===id);
+    const others=names.filter(n=>n!==c.name);
+    const seeText = others.length
+      ? 'המרכז רואה: "הפסיכולוג מתלבט בין '+escHtml([c.name,...others].join(' · '))+'"'
+      : 'המרכז רואה: "הפסיכולוג שלח את המקרה להתייעצות"';
+    const d=document.createElement('div'); d.className='mcard'; d.id='dcard_'+id;
+    d.innerHTML='<div class="mhead"><span class="name">'+escHtml(c.name)+'</span>'+
+      '<span class="badge b-mid" id="dstat_'+id+'">ממתין למענה...</span></div>'+
+      '<div class="note" style="margin:4px 0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/></svg>'+
+      '<span>'+seeText+'</span></div>'+
+      '<div class="expl">תיאור המקרה נשלח (ללא טופס הפניה). המרכז יחזיר חוות דעת.</div>'+
+      '<div class="btnrow" id="dbtn_'+id+'"></div>';
+    host.appendChild(d);
+    // simulate responses — only relevantId returns "רלוונטי" and gets the continue button
+    setTimeout(()=>{
+      const el=document.getElementById('dstat_'+id);
+      const btnHost=document.getElementById('dbtn_'+id);
+      const isRel = (id===relevantId);
+      if(el){ el.className='badge '+(isRel?'b-high':'b-low');
+        el.textContent= isRel?'רלוונטי — ניצור קשר':'לא רלוונטי למרכזנו'; }
+      if(btnHost && isRel){
+        btnHost.innerHTML='<button class="btn primary sm" onclick="chooseCenter(\''+id+'\')">המשך להפניה מלאה למרכז זה ←</button>';
+      }
+    }, 1500+Math.random()*2500);
+  });
+}
+
+/* ============ PHASE 3: FORM ============ */
+function chooseCenter(cid){
+  S.selected=cid; S.formValues={}; S.autoFilled={};
+  const c=S.centers.find(x=>x.id===cid);
+  document.getElementById('formTitle').textContent='טופס הפניה — '+c.name;
+  document.getElementById('formSub').textContent=(c.desc||'')+'  ·  יישלח אל '+c.email;
+  document.getElementById('missHost').innerHTML='';
+  document.getElementById('sendStatus').textContent='';
+  renderForm();
+  navGo('form');
+}
+function renderForm(){
+  const c=S.centers.find(x=>x.id===S.selected);
+  const host=document.getElementById('formFields'); host.innerHTML='';
+  c.fields.forEach(f=>{
+    const wrap=document.createElement('label'); wrap.className='fld';
+    const filled=S.autoFilled[f.id];
+    wrap.innerHTML='<span class="lab">'+escHtml(f.label)+(req(f)?' <span class="reqstar">*</span>':'')+
+      (filled?'<span class="fillmark">✨ מולא אוטומטית</span>':'')+'</span>';
+    let el;
+    const v=S.formValues[f.id]||'';
+    if(f.type==='textarea'){ el=document.createElement('textarea'); el.value=v; }
+    else if(f.type==='multi'){
+      el=document.createElement('div'); el.style.display='flex'; el.style.flexWrap='wrap'; el.style.gap='8px';
+      const cur=(v||'').split(',').map(s=>s.trim()).filter(Boolean);
+      (f.options||[]).forEach(o=>{
+        const id2='m_'+f.id+'_'+o;
+        const chip=document.createElement('label'); chip.className='reqtog';
+        chip.style.cssText='border:1.5px solid var(--line);border-radius:9px;padding:6px 11px;cursor:pointer;background:#FBFAF6';
+        chip.innerHTML='<input type="checkbox" '+(cur.includes(o)?'checked':'')+'> '+escHtml(o);
+        chip.querySelector('input').onchange=()=>{
+          const sel=[...el.querySelectorAll('input:checked')].map(x=>x.parentElement.textContent.trim());
+          S.formValues[f.id]=sel.join(', '); S.autoFilled[f.id]=false;
+        };
+        el.appendChild(chip);
+      });
+      if(filled) el.classList.add('filled');
+      wrap.appendChild(el); host.appendChild(wrap); return;
+    }
+    else if(f.type==='select'){ el=document.createElement('select');
+      el.innerHTML='<option value="">— בחר —</option>'+(f.options||[]).map(o=>'<option '+(o===v?'selected':'')+'>'+escHtml(o)+'</option>').join(''); }
+    else if(f.type==='boolean'){ el=document.createElement('select');
+      el.innerHTML='<option value="">—</option><option '+(v==='כן'?'selected':'')+'>כן</option><option '+(v==='לא'?'selected':'')+'>לא</option>'; }
+    else if(f.type==='file'){ el=document.createElement('input'); el.type='file'; }
+    else { el=document.createElement('input'); el.type=f.type==='number'?'number':(f.type==='date'?'date':'text'); el.value=v; }
+    if(filled) el.classList.add('filled');
+    el.oninput=()=>{ S.formValues[f.id]=el.value; S.autoFilled[f.id]=false; el.classList.remove('filled'); };
+    wrap.appendChild(el); host.appendChild(wrap);
+  });
+}
+async function autofill(){
+  const c=S.centers.find(x=>x.id===S.selected);
+  const btn=document.getElementById('autofillBtn'); btn.disabled=true;
+  const st=document.getElementById('sendStatus');
+  const stop=aiLive(st,['מתחבר ל‑Claude…','Claude קורא את תיאור המקרה…','Claude ממפה לשדות הטופס…']);
+  btn.innerHTML='<span class="spin"></span> ממלא...';
+  let used='ai';
+  try{
+    const fields=c.fields.map(f=>({id:f.id,label:f.label,type:f.type}));
+    const sys='אתה ממלא טופס הפניה מתוך תיאור מקרה. מלא רק שדות שניתן להסיק בוודאות מהטקסט. אל תמציא מידע. שדה שאין לגביו מידע — השאר ריק והכנס למערך missing.';
+    const prompt='תיאור המקרה:\n"'+S.caseText+'"\n\nשדות הטופס:\n'+JSON.stringify(fields,null,1)+
+      '\n\nהחזר אך ורק JSON: {"values":{"<id>":"ערך בעברית"},"missing":["<id של שדה חובה שלא ניתן למלא>"]} ללא טקסט נוסף.';
+    const txt=await claude([{role:'user',content:prompt}],{system:sys});
+    const data=parseJSON(txt);
+    applyFill(data);
+  }catch(e){
+    console.warn('Claude autofill unavailable, local fill:', e);
+    used='local';
+    applyFill(localFill());
+  }finally{
+    stop(); btn.disabled=false; btn.innerHTML='✨ מלא עבורי מתוך תיאור המקרה';
+  }
+  const c2=document.getElementById('sendStatus');
+  c2.innerHTML = aiBadge(used);
+}
+function applyFill(data){
+  S.formValues={...S.formValues}; S.autoFilled={};
+  Object.entries(data.values||{}).forEach(([id,v])=>{ if(v&&String(v).trim()){ S.formValues[id]=String(v); S.autoFilled[id]=true; } });
+  renderForm();
+  renderMissing(data.missing||[]);
+}
+function renderMissing(missIds){
+  const c=S.centers.find(x=>x.id===S.selected);
+  const reqMissing=c.fields.filter(f=>req(f) && !(S.formValues[f.id]&&String(S.formValues[f.id]).trim()));
+  const host=document.getElementById('missHost');
+  if(!reqMissing.length){
+    host.innerHTML='<div class="ok" style="margin-bottom:14px">✓ '+(DEMO_ALL_OPTIONAL?'מצב דמו — אין שדות חובה, ניתן לשלוח בכל שלב.':'כל שדות החובה מולאו. ניתן לשלוח.')+'</div>';
+    return;
+  }
+  host.innerHTML='<div class="missbox"><b>מידע חסר להשלמה ('+reqMissing.length+'):</b><br>'+
+    reqMissing.map(f=>'• '+escHtml(f.label)).join('<br>')+'</div>';
+}
+function sendReferral(){
+  const c=S.centers.find(x=>x.id===S.selected);
+  const reqMissing=c.fields.filter(f=>req(f) && !(S.formValues[f.id]&&String(S.formValues[f.id]).trim()));
+  if(reqMissing.length){ renderMissing([]); toast('יש להשלים '+reqMissing.length+' שדות חובה'); 
+    document.getElementById('missHost').scrollIntoView({behavior:'smooth'}); return; }
+  const st=document.getElementById('sendStatus');
+  st.innerHTML='<span class="spin dark"></span> שולח למייל '+c.email+'...';
+  setTimeout(()=>{
+    document.getElementById('phaseForm').innerHTML=
+      '<div class="card fade"><div class="ok" style="font-size:16px">✓ ההפניה נשלחה בהצלחה אל '+escHtml(c.name)+' ('+escHtml(c.email)+')</div>'+
+      '<p class="lead" style="margin-top:14px">המרכז יקבל את הטופס במייל וישיב באחת משתי תשובות:</p>'+
+      '<div class="btnrow"><span class="badge b-high" style="font-size:13px;padding:8px 14px">רלוונטי — ניצור קשר עם המטופל</span>'+
+      '<span class="badge b-low" style="font-size:13px;padding:8px 14px">לא רלוונטי למרכזנו</span></div>'+
+      '<div class="sep"></div><div class="btnrow"><button class="btn primary" onclick="resetCase()">הפניה חדשה</button>'+
+      '<button class="btn ghost" onclick="backToResults()">← חזרה לתוצאות</button></div></div>';
+    // simulate manager reply
+    setTimeout(()=>{ const card=document.querySelector('#phaseForm .card');
+      const r=document.createElement('div'); r.className='note fade'; r.style.marginTop='14px';
+      r.innerHTML='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m22 2-7 20-4-9-9-4Z"/></svg><span><b>מענה מ'+escHtml(c.name)+':</b> ההפניה נמצאה רלוונטית — ניצור קשר עם המטופל.</span>';
+      card.appendChild(r);
+    }, 2600);
+  }, 1400);
+}
+
+function resetCase(){
+  document.getElementById('caseText').value='';
+  document.getElementById('results').innerHTML='';
+  document.getElementById('delibBarHost').innerHTML='';
+  delibSet=new Set(); S.matches=[];
+  location.reload();
+}
+function backToResults(){ navGo('case'); }
+
+/* ============ NAV ============ */
+function goPhase(p){
+  ['Setup','Case','Form','Delib','Dashboard'].forEach(x=>document.getElementById('phase'+x).classList.add('hidden'));
+  const map={setup:'Setup',case:'Case',form:'Form',delib:'Delib',dashboard:'Dashboard'};
+  document.getElementById('phase'+map[p]).classList.remove('hidden');
+  if(p==='dashboard') renderDashboard();
+}
+function setStep(n){
+  document.getElementById('stepA').classList.toggle('active',n===1);
+  document.getElementById('stepB').classList.toggle('active',n===2);
+  document.getElementById('stepC').classList.toggle('active',n===3);
+  document.getElementById('stepD').classList.toggle('active',n===4);
+}
+
+/* history-based navigation */
+let navHist=['setup'], navPos=0;
+const phaseStep={setup:1,case:2,form:3,delib:3,dashboard:4};
+const phaseName={setup:'הקמת מרכזים',case:'הזנת מקרה',form:'טופס הפניה',delib:'התלבטות',dashboard:'דאשבורד הנהלה'};
+function showPhase(p){ goPhase(p); setStep(phaseStep[p]); updateNav(); window.scrollTo({top:0,behavior:'smooth'}); }
+function navGo(p){
+  if(navHist[navPos]!==p){ navHist=navHist.slice(0,navPos+1); navHist.push(p); navPos=navHist.length-1; }
+  showPhase(p);
+}
+function navBack(){ if(navPos>0){ navPos--; showPhase(navHist[navPos]); } }
+function navFwd(){ if(navPos<navHist.length-1){ navPos++; showPhase(navHist[navPos]); } }
+function updateNav(){
+  const b=document.getElementById('navBack'), f=document.getElementById('navFwd'), h=document.getElementById('navHint');
+  b.disabled = navPos<=0; f.disabled = navPos>=navHist.length-1;
+  if(h) h.textContent = phaseName[navHist[navPos]]||'';
+}
+function stepClick(p){
+  if(p==='case' && !S.centers.length){ toast('הגדירו מרכז אחד לפחות תחילה'); return; }
+  if(p==='form' && !S.selected){ toast('בחרו מרכז כדי לפתוח את טופס ההפניה'); return; }
+  navGo(p);
+}
+
+/* ============ DASHBOARD (demo data) ============ */
+const DASH = {
+  centers: [
+    {name:'טיפול קוגניטיבי התנהגותי', short:'CBT', count:64, relevant:76, resp:1.9, color:'#11564C'},
+    {name:'טיפול משפחתי', short:'משפחתי', count:38, relevant:63, resp:2.8, color:'#C16A3A'},
+    {name:'היחידה לפסיכולוגיה שיקומית', short:'שיקומית', count:27, relevant:70, resp:2.6, color:'#1E7A52'},
+  ],
+  status:[{label:'רלוונטי',value:71,color:'#1E7A52'},{label:'לא רלוונטי',value:18,color:'#C16A3A'},{label:'ממתין למענה',value:11,color:'#B8862B'}],
+  ages:[{label:'5–8',value:22},{label:'9–11',value:35},{label:'12–14',value:41},{label:'15–18',value:31}],
+  reasons:[
+    {label:'חרדה והימנעות',value:34},{label:'קשיים לימודיים',value:28},{label:'קשיים חברתיים',value:24},
+    {label:'מתח/קונפליקט משפחתי',value:22},{label:'ויסות רגשי והתנהגות',value:19},
+    {label:'התמודדות עם מחלה/מגבלה',value:14},{label:'מצב רוח ודיכאון',value:12},
+  ],
+  trend:[{m:'ינו',v:14},{m:'פבר',v:18},{m:'מרץ',v:21},{m:'אפר',v:26},{m:'מאי',v:24},{m:'יוני',v:26}],
+};
+function kpiCard(val,label,icon){
+  return '<div class="kpi-card"><div class="kpi-ic">'+icon+'</div><div class="kpi-val">'+val+'</div><div class="kpi-lab">'+label+'</div></div>';
+}
+function hbars(items){
+  const max=Math.max(...items.map(i=>i.value));
+  return '<div class="hbars">'+items.map(i=>{
+    const w=Math.round(i.value/max*100);
+    return '<div class="hbar"><span class="hbar-lab">'+escHtml(i.label)+'</span>'+
+      '<span class="hbar-track"><span class="hbar-fill" style="width:'+w+'%;background:'+(i.color||'#11564C')+'"></span></span>'+
+      '<span class="hbar-val">'+i.value+'</span></div>';
+  }).join('')+'</div>';
+}
+function vbars(items){
+  const max=Math.max(...items.map(i=>i.value));
+  return '<div class="vbars">'+items.map(i=>{
+    const h=Math.round(i.value/max*100);
+    return '<div class="vbar"><span class="vbar-val">'+i.value+'</span><span class="vbar-col" style="height:'+h+'%"></span><span class="vbar-lab">'+escHtml(i.label)+'</span></div>';
+  }).join('')+'</div>';
+}
+function donut(segs){
+  const total=segs.reduce((a,s)=>a+s.value,0); const r=54,c=2*Math.PI*r; let off=0;
+  const circles=segs.map(s=>{ const len=s.value/total*c;
+    const el='<circle cx="70" cy="70" r="'+r+'" fill="none" stroke="'+s.color+'" stroke-width="22" stroke-dasharray="'+len.toFixed(2)+' '+(c-len).toFixed(2)+'" stroke-dashoffset="'+(-off).toFixed(2)+'" transform="rotate(-90 70 70)"/>';
+    off+=len; return el; }).join('');
+  const legend=segs.map(s=>'<div class="lg-item"><span class="lg-dot" style="background:'+s.color+'"></span>'+escHtml(s.label)+' <b>'+s.value+'%</b></div>').join('');
+  return '<div class="donut-wrap"><svg viewBox="0 0 140 140" class="donut">'+circles+
+    '<text x="70" y="66" text-anchor="middle" class="donut-c">'+segs[0].value+'%</text>'+
+    '<text x="70" y="84" text-anchor="middle" class="donut-s">'+escHtml(segs[0].label)+'</text></svg>'+
+    '<div class="legend">'+legend+'</div></div>';
+}
+function trendChart(data){
+  const W=620,H=180,pad=30, max=Math.max(...data.map(d=>d.v)), n=data.length;
+  const x=i=> pad + i*((W-2*pad)/(n-1));
+  const y=v=> H-pad - (v/max)*(H-2.2*pad);
+  const pts=data.map((d,i)=>x(i).toFixed(1)+','+y(d.v).toFixed(1));
+  const line='M'+pts.join(' L');
+  const area='M'+x(0).toFixed(1)+','+(H-pad)+' L'+pts.join(' L')+' L'+x(n-1).toFixed(1)+','+(H-pad)+' Z';
+  const dots=data.map((d,i)=>'<circle cx="'+x(i).toFixed(1)+'" cy="'+y(d.v).toFixed(1)+'" r="4" fill="#11564C"/>').join('');
+  const labels=data.map((d,i)=>'<text x="'+x(i).toFixed(1)+'" y="'+(H-9)+'" text-anchor="middle" class="tr-x">'+d.m+'</text>').join('');
+  const vals=data.map((d,i)=>'<text x="'+x(i).toFixed(1)+'" y="'+(y(d.v)-9).toFixed(1)+'" text-anchor="middle" class="tr-v">'+d.v+'</text>').join('');
+  return '<svg viewBox="0 0 '+W+' '+H+'" class="trend">'+
+    '<path d="'+area+'" fill="rgba(17,86,76,.12)"/>'+
+    '<path d="'+line+'" fill="none" stroke="#11564C" stroke-width="2.5" stroke-linejoin="round"/>'+dots+vals+labels+'</svg>';
+}
+function centerTable(){
+  const rows=DASH.centers.map(c=>'<tr><td>'+escHtml(c.name)+'</td><td>'+c.count+'</td><td>'+c.relevant+'%</td><td>'+c.resp+' ימים</td></tr>').join('');
+  return '<table class="dash-table"><thead><tr><th>מרכז</th><th>הפניות</th><th>% רלוונטיות</th><th>זמן מענה ממוצע</th></tr></thead><tbody>'+rows+'</tbody></table>';
+}
+function renderDashboard(){
+  const host=document.getElementById('dashContent'); if(!host) return;
+  const total=DASH.centers.reduce((a,c)=>a+c.count,0);
+  let h='<div class="kpi">'+
+    kpiCard(total,'סה״כ הפניות','📨')+
+    kpiCard(DASH.centers.length,'מרכזים פעילים','🏥')+
+    kpiCard('71%','נמצאו רלוונטיות','✓')+
+    kpiCard('2.3 ימים','זמן מענה ממוצע','⏱')+
+    '</div>';
+  h+='<div class="dash-grid">'+
+    '<div class="chart-card"><h3 class="ch-title">הפניות לפי מרכז</h3>'+hbars(DASH.centers.map(c=>({label:c.short,value:c.count,color:c.color})))+'</div>'+
+    '<div class="chart-card"><h3 class="ch-title">סטטוס המענה</h3>'+donut(DASH.status)+'</div>'+
+    '<div class="chart-card"><h3 class="ch-title">גילאי הפונים</h3>'+vbars(DASH.ages)+'</div>'+
+    '<div class="chart-card"><h3 class="ch-title">סיבות הפניה מרכזיות</h3>'+hbars(DASH.reasons.map(r=>({label:r.label,value:r.value,color:'#5d8a86'})))+'</div>'+
+    '</div>';
+  h+='<div class="chart-card"><h3 class="ch-title">מגמת הפניות — 6 חודשים אחרונים</h3>'+trendChart(DASH.trend)+'</div>';
+  h+='<div class="chart-card"><h3 class="ch-title">פילוח לפי מרכז</h3>'+centerTable()+'</div>';
+  h+='<div class="btnrow" style="margin-bottom:6px"><button class="btn ghost sm" onclick="navBack()"><span class="chevr">›</span> חזרה</button></div>';
+  h+='<p class="muted" style="font-size:12.5px">* הנתונים להמחשה בלבד. בגרסת ייצור יוצגו נתונים אמיתיים מתוך מאגר ההפניות והמרכזים.</p>';
+  host.innerHTML=h;
+}
+
+renderCenters();
+renderDraftFields();
+updateNav();
+</script>
