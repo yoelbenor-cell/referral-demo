@@ -231,7 +231,6 @@
     <div class="step active" id="stepA" onclick="stepClick('setup')"><div class="n">1</div><div class="t">הקמת מרכזים</div></div>
     <div class="step" id="stepB" onclick="stepClick('case')"><div class="n">2</div><div class="t">הזנת מקרה</div></div>
     <div class="step" id="stepC" onclick="stepClick('form')"><div class="n">3</div><div class="t">הפניה ומענה</div></div>
-    <div class="step" id="stepD" onclick="stepClick('dashboard')"><div class="n">4</div><div class="t">דאשבורד הנהלה</div></div>
   </div>
 
   <div class="navrow">
@@ -314,7 +313,6 @@
       <div class="btnrow" style="margin-top:14px">
         <button class="btn primary" id="matchBtn" onclick="runMatch()">מצא מרכזים מתאימים</button>
         <button class="btn ghost sm" onclick="loadSampleCase()">📋 מקרה לדוגמה</button>
-        <button class="btn ghost sm" onclick="goSetup()">← חזרה להגדרת מרכזים</button>
       </div>
       <div class="statusline" id="matchStatus"></div>
     </div>
@@ -347,7 +345,7 @@
     <div class="card">
       <button class="btn ghost sm" onclick="backToResults()">← חזרה</button>
       <h2 style="margin-top:12px">התלבטות — נשלח להתייעצות</h2>
-      <p class="lead">תיאור המקרה (ללא טופס מלא) נשלח למרכזים הנבחרים. כל מרכז רואה בין אילו מרכזים אתם מתלבטים, ומשיב בנפרד.</p>
+      <p class="lead">תיאור המקרה (ללא טופס מלא) נשלח למרכזים הנבחרים. כל מרכז רואה בין אילו מרכזים אתם מתלבטים, ויצור איתך קשר ישירות.</p>
       <div id="delibResults"></div>
     </div>
   </div>
@@ -631,8 +629,8 @@ function loadExamples(){
         F('עמדת בית הספר לפגישה בין מערכתית ומהי המעורבות של פסיכולוג בי"ס במשפחה','textarea',false)
       ] },
     { id:'c'+(++centerSeq), name:'טיפול קוגניטיבי התנהגותי', type:'טיפול קוגניטיבי התנהגותי קצר טווח',
-      desc:'טיפול פסיכולוגי שמטרתו להוביל שינוי רגשי והקלה סימפטומטית דרך שינוי דפוסי חשיבה ודפוסי התנהגות.',
-      crit:'ילדים בכיתות ה׳–י׳ אשר להם קשיים ממוקדים, והם והוריהם בעלי מוטיבציה לשינוי ולהגעה לפגישות.',
+      desc:'מטפל בחרדה, דיכאון, הימנעות מבי"ס.',
+      crit:'כיתות ה׳–י׳.',
       email:'efrat_shr@jerusalem.muni.il, Bzshlomit@jerusalem.muni.il',
       fields:[
         F('שם הילד','text',true),
@@ -713,7 +711,7 @@ function goSetup(){ navGo('setup'); }
 /* ============ PHASE 2: MATCHING ============ */
 /* מקרים לדוגמה — ניתן להוסיף כאן עוד בעתיד; הכפתור יעבור ביניהם */
 const SAMPLE_CASES = [
-  'תלמיד בכיתה ז׳, בן 13. בחצי השנה האחרונה חלה ירידה ניכרת בתפקוד הלימודי, סירוב להגיע לבית הספר בחלק מהימים וקשיי הירדמות. ההורים מתארים התפרצויות זעם בבית והימנעות הולכת וגוברת ממצבים חברתיים. ברקע, מתח מתמשך בבית על רקע פרידת ההורים, והילד נמצא בתווך בין השניים. אין רקע רפואי או נכות. הוריו והוא מביעים נכונות להגיע לפגישות. הופנה על ידי יועצת בית הספר.'
+  'נערה בת 14, האמצעית מ-3 ילדים, עברה בקיץ שעבר אירוע מוחי ולא חזרה לתפקוד מלא. היא מראה הרבה מצוקה עם חזרתה לבית הספר, ולמרות שבית הספר מנסה לתמוך בה ככל האפשר המצוקה לא פחתה. ההורים מדווחים שמאז האירוע האחים מרבים להתלונן שההורים מתעסקים רק בה; אחד האחים ישן לילות רבים אצל חברים ומעדיף שלא להיות בבית. ההורים פגועים מהתלונות ולא יודעים מה עוד לעשות כדי שהמשפחה תחזור למסלול. עד לפני האירוע המוחי מתארים את עצמם כמשפחה "רגילה".'
 ];
 let sampleIdx = 0;
 function loadSampleCase(){
@@ -722,6 +720,21 @@ function loadSampleCase(){
   sampleIdx++;
   ta.focus();
   toast('נטען מקרה לדוגמה ✓');
+}
+/* הסברים קבועים שיופיעו תמיד עבור מקרה הדוגמה (חל גם על מנוע מקומי וגם על Claude) */
+const FIXED_EXPLAIN = {
+  'היחידה לפסיכולוגיה שיקומית': {level:'high', text:'הנערה בטווח הגילאים שהיחידה השיקומית מקבלת. מתמודדת עם מצוקה רגשית על רקע מצב רפואי. טיפול פסיכולוגי שיקומי יעזור לנערה לעבד את האבל על אובדן היכולות, לבנות זהות חדשה, ולפענח האם מצוקתה בבית הספר נובעת מקשיים נוירו-קוגניטיביים או רגשיים. במקביל, הדרכת הורים תספק להורים המוצפים כלים להבנת השינויים שעוברת בתם ולאזן מחדש את המשאבים מול האחים המרגישים מוזנחים.'},
+  'טיפול משפחתי': {level:'medium', text:'מספר בני משפחה מתמודדים עם מצוקה וזקוקים לטיפול. המשבר שעימו המשפחה מתמודדת ערער את המערכת המשפחתית כולה. הפיכת הקושי להתמודדות משותפת תקל על הנערה שמראה מצוקה, על האחים שמרגישים "שקופים" ומגיבים בנסיגה וכעס ועל ההורים שמוצפים רגשית וחשים חסרי אונים. חיזוק הקשרים בין בני המשפחה, דפוסי התקשורת והחוסן המשפחתי יוכלו לעזור להם להתמודד ולהסתגל טוב יותר למשבר הנוכחי.'}
+};
+function isSampleCase(t){ return SAMPLE_CASES.some(s=> (t||'').trim()===s.trim()); }
+function applySampleOverrides(){
+  if(!isSampleCase(S.caseText)) return;
+  S.matches.forEach(m=>{
+    const o=FIXED_EXPLAIN[m.center && m.center.name];
+    if(o){ m.explanation=o.text; m.relevant=true; m.relevance=o.level; }
+  });
+  const order={high:0,medium:1,low:2};
+  S.matches.sort((a,b)=> a.relevant===b.relevant ? (order[a.relevance]-order[b.relevance]) : (a.relevant?-1:1));
 }
 async function runMatch(){
   const t=val('caseText'); if(!t){ toast('נא להזין תיאור מקרה'); return; }
@@ -749,6 +762,7 @@ async function runMatch(){
     stop();
     btn.disabled=false; btn.textContent='מצא מרכזים מתאימים';
   }
+  applySampleOverrides();
   renderResults();
   st.innerHTML = aiBadge(used);
 }
@@ -874,8 +888,6 @@ function renderDelibBar(){
 function sendDelib(){
   const ids=[...delibSet]; const names=ids.map(id=>S.centers.find(c=>c.id===id).name);
   navGo('delib');
-  // בדמו: בדיוק מרכז אחד יחזיר "רלוונטי", ורק אליו ניתן להמשיך להפניה מלאה
-  const relevantId = ids[Math.floor(Math.random()*ids.length)];
   const host=document.getElementById('delibResults'); host.innerHTML='';
   ids.forEach(id=>{
     const c=S.centers.find(x=>x.id===id);
@@ -885,23 +897,24 @@ function sendDelib(){
       : 'המרכז רואה: "הפסיכולוג שלח את המקרה להתייעצות"';
     const d=document.createElement('div'); d.className='mcard'; d.id='dcard_'+id;
     d.innerHTML='<div class="mhead"><span class="name">'+escHtml(c.name)+'</span>'+
-      '<span class="badge b-mid" id="dstat_'+id+'">ממתין למענה...</span></div>'+
+      '<span class="badge b-high">נשלח ✓</span></div>'+
       '<div class="note" style="margin:4px 0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/></svg>'+
       '<span>'+seeText+'</span></div>'+
-      '<div class="expl">תיאור המקרה נשלח (ללא טופס הפניה). המרכז יחזיר חוות דעת.</div>'+
-      '<div class="btnrow" id="dbtn_'+id+'"></div>';
+      '<div class="expl">תיאור המקרה נשלח (ללא טופס הפניה). המרכזים יצרו איתך קשר ישירות.</div>';
     host.appendChild(d);
-    // simulate responses — only relevantId returns "רלוונטי" and gets the continue button
-    setTimeout(()=>{
-      const el=document.getElementById('dstat_'+id);
-      const btnHost=document.getElementById('dbtn_'+id);
-      const isRel = (id===relevantId);
-      if(el){ el.className='badge '+(isRel?'b-high':'b-low');
-        el.textContent= isRel?'רלוונטי — ניצור קשר':'לא רלוונטי למרכזנו'; }
-      if(btnHost && isRel){
-        btnHost.innerHTML='<button class="btn primary sm" onclick="chooseCenter(\''+id+'\')">המשך להפניה מלאה למרכז זה ←</button>';
-      }
-    }, 1500+Math.random()*2500);
+  });
+  // כפתור אחד מתחת לכל המרכזים — בחירת מרכז להמשך להפניה מלאה
+  const cont=document.createElement('div'); cont.className='card fade'; cont.style.marginTop='4px';
+  cont.innerHTML='<h3 class="ch-title" style="margin-bottom:6px">המשך להפניה מלאה</h3>'+
+    '<p class="lead" style="margin-bottom:12px">לאחר שתחזור אליך תשובה מהמרכזים, בחר מרכז כדי להמשיך להפניה מלאה עם הטופס.</p>'+
+    '<div class="btnrow" id="contBtns"></div>';
+  host.appendChild(cont);
+  const btns=cont.querySelector('#contBtns');
+  ids.forEach(id=>{
+    const c=S.centers.find(x=>x.id===id);
+    const b=document.createElement('button'); b.className='btn ghost sm';
+    b.textContent=c.name+' ←'; b.onclick=()=>chooseCenter(id);
+    btns.appendChild(b);
   });
 }
 
@@ -1007,17 +1020,9 @@ function sendReferral(){
   setTimeout(()=>{
     document.getElementById('phaseForm').innerHTML=
       '<div class="card fade"><div class="ok" style="font-size:16px">✓ ההפניה נשלחה בהצלחה אל '+escHtml(c.name)+' ('+escHtml(c.email)+')</div>'+
-      '<p class="lead" style="margin-top:14px">המרכז יקבל את הטופס במייל וישיב באחת משתי תשובות:</p>'+
-      '<div class="btnrow"><span class="badge b-high" style="font-size:13px;padding:8px 14px">רלוונטי — ניצור קשר עם המטופל</span>'+
-      '<span class="badge b-low" style="font-size:13px;padding:8px 14px">לא רלוונטי למרכזנו</span></div>'+
+      '<p class="lead" style="margin-top:14px">המרכז קיבל את ההפניה במייל ויצור איתך קשר.</p>'+
       '<div class="sep"></div><div class="btnrow"><button class="btn primary" onclick="resetCase()">הפניה חדשה</button>'+
       '<button class="btn ghost" onclick="backToResults()">← חזרה לתוצאות</button></div></div>';
-    // simulate manager reply
-    setTimeout(()=>{ const card=document.querySelector('#phaseForm .card');
-      const r=document.createElement('div'); r.className='note fade'; r.style.marginTop='14px';
-      r.innerHTML='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m22 2-7 20-4-9-9-4Z"/></svg><span><b>מענה מ'+escHtml(c.name)+':</b> ההפניה נמצאה רלוונטית — ניצור קשר עם המטופל.</span>';
-      card.appendChild(r);
-    }, 2600);
   }, 1400);
 }
 
@@ -1041,7 +1046,6 @@ function setStep(n){
   document.getElementById('stepA').classList.toggle('active',n===1);
   document.getElementById('stepB').classList.toggle('active',n===2);
   document.getElementById('stepC').classList.toggle('active',n===3);
-  document.getElementById('stepD').classList.toggle('active',n===4);
 }
 
 /* history-based navigation */
